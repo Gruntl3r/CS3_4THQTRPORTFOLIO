@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add a Movie</title>
+
+<style>
+
+body{
+font-family: Arial;
+background: antiquewhite;
+text-align:center;
+padding:30px;
+}
+
+h1{
+border:4px solid black;
+display:inline-block;
+padding:10px;
+background:burlywood;
+border-radius:10px;
+}
+
+input, select{
+width:250px;
+padding:8px;
+margin-top:5px;
+}
+
+button{
+margin-top:15px;
+padding:10px 20px;
+background:burlywood;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1258a6;
+}
+
+
+.stars{
+font-size:30px;
+margin:10px;
+}
+
+.star{
+cursor:pointer;
+color:lightgray;
+}
+
+.star.selected{
+color:gold;
+}
+
+
+#movieList{
+margin-top:30px;
+}
+
+.movieItem{
+background:#eee;
+padding:10px;
+margin:10px auto;
+width:350px;
+border-radius:6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Add a Movie</h1>
+
+<form id="movieForm">
+
+<p>Title:</p>
+<input id="title" required>
+
+<p>Year:</p>
+<input id="year" required>
+
+<p>Genre:</p>
+<select id="genre">
+<option>Action</option>
+<option>Comedy</option>
+<option>Drama</option>
+<option>Sci-Fi</option>
+</select>
+
+<p>Rating:</p>
+
+<div class="stars">
+
+<span class="star" data-value="1">★</span>
+<span class="star" data-value="2">★</span>
+<span class="star" data-value="3">★</span>
+<span class="star" data-value="4">★</span>
+<span class="star" data-value="5">★</span>
+
+</div>
+
+<button type="submit">Add Movie</button>
+
+</form>
+
+<h2>Movie List</h2>
+
+<div id="movieList"></div>
+
+<script>
+
+const form = document.getElementById("movieForm");
+const stars = document.querySelectorAll(".star");
+
+let currentRating = 0;
+
+let movies = [];
+
+renderMovies();
+
+
+stars.forEach(star => {
+
+star.addEventListener("click", () => {
+
+currentRating = parseInt(star.dataset.value);
+
+updateStars(currentRating);
+
+});
+
+});
+
+function updateStars(rating){
+
+stars.forEach(star => {
+
+if(parseInt(star.dataset.value) <= rating){
+
+star.classList.add("selected");
+
+}else{
+
+star.classList.remove("selected");
+
+}
+
+});
+
+}
+
+form.addEventListener("submit", function(e){
+
+e.preventDefault();
+
+const title = document.getElementById("title").value;
+const year = document.getElementById("year").value;
+const genre = document.getElementById("genre").value;
+
+const movie = {
+title:title,
+year:year,
+genre:genre,
+rating:currentRating
+};
+
+movies.push(movie);
+
+localStorage.setItem("movies", JSON.stringify(movies));
+
+renderMovies();
+
+form.reset();
+
+currentRating = 0;
+
+updateStars(0);
+
+});
+
+function renderMovies(){
+
+const list = document.getElementById("movieList");
+
+list.innerHTML = "";
+
+movies.forEach(movie => {
+
+const div = document.createElement("div");
+
+div.className = "movieItem";
+
+div.textContent =
+`${movie.title} (${movie.year}) - ${movie.genre}, Rating: ${"★".repeat(movie.rating)}`;
+
+list.appendChild(div);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
